@@ -1,0 +1,7 @@
+Security Engineering - Assignment 5
+
+GitHub repository:
+https://github.com/omer110100/security_engineering_5.git
+
+Video link:
+Available in docs/README.md in the Video Link section.
