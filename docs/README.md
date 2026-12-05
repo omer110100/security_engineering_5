@@ -17,25 +17,19 @@ The project is intentionally vulnerable and was written only for academic purpos
 
 ## Important Running Note
 
-All commands should be executed from the main project folder:
+All commands should be executed from the project root:
 
 ```powershell
-cd "C:\Users\omer1\Documents\GitHub\Security Engineering – Assignment 5"
+cd "C:\Users\omer1\Downloads\Security-Engineering-Assignment-5-main"
 ```
 
-To verify that you are in the correct folder:
+Verify the folder:
 
 ```powershell
-dir
+Get-ChildItem
 ```
 
-If GDB has a problem with the project path because of spaces or special characters, copy the project to a simple folder:
-
-```powershell
-mkdir C:\SE5
-Copy-Item -Recurse -Force * C:\SE5
-cd C:\SE5
-```
+For this Windows submission, use `bin/server.exe` and `bin/timing_attack.exe`. The old Linux-style `./bin/server` examples in earlier sections are generic examples and should be replaced with the Windows commands shown in the HTTP section below.
 
 ---
 
@@ -156,22 +150,23 @@ mkdir bin
 
 If it already exists, PowerShell may print an error. That is fine.
 
-Compile the vulnerable server:
+Compile the vulnerable server and timing attack with the approved build script:
 
 ```powershell
-gcc src/server.c -o bin/server -g -O0 -fno-stack-protector -fno-omit-frame-pointer -no-pie
+powershell.exe -ExecutionPolicy Bypass -File .\build.ps1
 ```
 
-Compile the timing attack program:
+Or compile manually with GCC:
 
 ```powershell
-gcc src/timing_attack.c -o bin/timing_attack -g -O0
+gcc src/server.c -o bin/server.exe -g -O0 -fno-stack-protector -fno-omit-frame-pointer -lws2_32
+gcc src/timing_attack.c -o bin/timing_attack.exe -g -O0
 ```
 
-Check that the compiled files were created:
+Check that both executable files were created:
 
 ```powershell
-dir bin
+Get-ChildItem bin
 ```
 
 ---

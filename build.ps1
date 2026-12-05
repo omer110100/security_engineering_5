@@ -1,4 +1,6 @@
 $ErrorActionPreference = 'Stop'
+
+Get-Process server -ErrorAction SilentlyContinue | Stop-Process -Force
 New-Item -ItemType Directory -Force bin | Out-Null
 
 $gcc = Get-Command gcc -ErrorAction Stop

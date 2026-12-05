@@ -20,6 +20,9 @@
 #include <netinet/in.h>
 #include <arpa/inet.h>
 #include <pthread.h>
+typedef int SOCKET;
+#define closesocket close
+#define INVALID_SOCKET (-1)
 #endif
 
 #define USERS_FILE "data/users.txt"
@@ -109,6 +112,34 @@ int get_password_by_username(const char *username, char *password_output, int ou
     return 0;
 }
 
+static int append_user(const char *username, const char *password)
+{
+    FILE *file;
+    FILE *read_file;
+    int last_char = '\n';
+
+    read_file = fopen(USERS_FILE, "rb");
+    if (read_file != NULL) {
+        if (fseek(read_file, 0, SEEK_END) == 0) {
+            long end = ftell(read_file);
+            if (end > 0 && fseek(read_file, end - 1, SEEK_SET) == 0)
+                last_char = fgetc(read_file);
+        }
+        fclose(read_file);
+    }
+
+    file = fopen(USERS_FILE, "ab");
+    if (file == NULL)
+        return 0;
+
+    if (last_char != '\n' && last_char != '\r')
+        fputc('\n', file);
+
+    fprintf(file, "%s:%s\n", username, password);
+    fclose(file);
+    return 1;
+}
+
 void register_user(void)
 {
     char username[MAX_USERNAME];
@@ -128,15 +159,10 @@ void register_user(void)
         return;
     }
 
-    file = fopen(USERS_FILE, "a");
-    if (file == NULL) {
-        printf("Could not open users file.\n");
-        return;
-    }
-
-    fprintf(file, "%s:%s\n", username, password);
-    fclose(file);
-    printf("User registered successfully.\n");
+    if (append_user(username, password))
+        printf("User registered successfully.\n");
+    else
+        printf("Could not register user.\n");
 }
 
 void normal_login(void)
@@ -436,14 +462,10 @@ static void handle_http_request(SOCKET client_socket, char *request)
             return;
         }
 
-        FILE *file = fopen(USERS_FILE, "a");
-        if (file == NULL) {
-            send_response(client_socket, 500, "Server Error", "text/plain", "Could not open users file.\n");
-            return;
-        }
-        fprintf(file, "%s:%s\n", username, password);
-        fclose(file);
-        send_response(client_socket, 200, "OK", "text/plain", "User registered successfully.\n");
+        if (append_user(username, password))
+            send_response(client_socket, 200, "OK", "text/plain", "User registered successfully.\n");
+        else
+            send_response(client_socket, 500, "Server Error", "text/plain", "Could not register user.\n");
     } else if (strcmp(method, "POST") == 0 && strcmp(path, "/login") == 0) {
         char *username = form_value(body, "username");
         char *password = form_value(body, "password");
